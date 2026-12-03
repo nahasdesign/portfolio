@@ -102,6 +102,7 @@ h1,h2,h3{font-family:"Sora","Inter",sans-serif;margin:0;line-height:1.02}
 .tile img{cursor:zoom-in;transition:transform .6s}
 .tile:hover img{transform:scale(1.05)}
 .tile video{background:#000}
+img,video{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .tile.empty{border:2px dashed var(--line);color:var(--muted);font-size:14px;text-align:center;padding:12px}
 
 footer{background:var(--ink);color:var(--bg);padding:100px 0;text-align:center;border-radius:40px 40px 0 0}
@@ -216,12 +217,13 @@ function tile(s, k) {
   if (s.type === "video") {
     const v = document.createElement("video");
     v.controls = true; v.playsInline = true; v.preload = "metadata";
+    v.controlsList = "nodownload noremoteplayback"; v.disablePictureInPicture = true;
     v.setAttribute("aria-label", s.title + " " + k);
     v.onerror = () => { v.remove(); f.className = "tile empty"; f.textContent = "Add " + s.folder + "/" + k + ".mp4"; };
     v.src = s.folder + "/" + k + ".mp4#t=0.1";
     f.appendChild(v); return f;
   }
-  const im = new Image(); let n = 0;
+  const im = new Image(); let n = 0; im.draggable = false;
   im.alt = s.title + " project " + k; im.loading = "lazy";
   im.onload = () => { f.className = "tile"; };
   im.onerror = () => {
@@ -254,6 +256,10 @@ pi.onload = () => { pi.hidden = false; $("photoHint").hidden = true; $("photo").
 pi.onerror = () => { if (++pn < EXT.length) pi.src = "images/profile/photo." + EXT[pn]; };
 pi.src = "images/profile/photo." + EXT[0];
 $("photoIn").onchange = e => { const f = e.target.files[0]; if (f) pi.src = URL.createObjectURL(f); };
+
+/* Image protection: block right-click menu and dragging on images and videos */
+document.addEventListener("contextmenu", e => { if (e.target.closest("img,video,.tile,.photo,#lb")) e.preventDefault(); });
+document.addEventListener("dragstart", e => { if (e.target.closest("img,video")) e.preventDefault(); });
 
 const lb = $("lb");
 document.addEventListener("click", e => {
